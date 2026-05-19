@@ -100,6 +100,7 @@ export default async function HomePage() {
         </section>
       </section>
       <footer className="site-footer">
+        <span>Produced by 旖旎若鸿</span>
         <span>网络加速由 旖旎若鸿 提供</span>
       </footer>
     </main>
