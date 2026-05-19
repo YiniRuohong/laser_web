@@ -75,6 +75,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsS https://api.neuq-ani.me/health
+          for attempt in {1..12}; do
+            if curl -fsS https://api.neuq-ani.me/health; then
+              break
+            fi
+            if [ "$attempt" -eq 12 ]; then
+              exit 1
+            fi
+            sleep 5
+          done
           curl -fsSI https://laser.neuq-ani.me/ | tee /tmp/headers.txt
           ! grep -i 'x-vercel' /tmp/headers.txt
