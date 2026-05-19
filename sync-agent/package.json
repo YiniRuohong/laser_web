@@ -1,0 +1,9 @@
+{
+  "name": "sync-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --enable-source-maps src/index.mjs",
+    "check": "node --check src/index.mjs"
+  }
+}

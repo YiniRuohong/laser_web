@@ -1,0 +1,12 @@
+.next
+.wrangler
+node_modules
+dist
+coverage
+.DS_Store
+._*
+.env
+.env.local
+.dev.vars
+apps/worker/.wrangler
+sync-agent/downloads

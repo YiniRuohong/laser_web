@@ -1,0 +1,11 @@
+ADMIN_PASSWORD=change-me
+ADMIN_TOKEN_SECRET=change-me-too
+SYNC_SHARED_TOKEN=change-me-sync-token
+TMP_LINK_UPLOAD_URL=https://example.tmp.link/upload
+TMP_LINK_API_TOKEN=replace-with-real-token
+TMP_LINK_TOKEN_URL=https://tmplink-sec.vxtrans.com/api_v2/token
+TMP_LINK_FILE_API_URL=https://tmplink-sec.vxtrans.com/api_v2/file
+TMP_LINK_DOWNLOAD_BASE_URL=https://tmp.link/f
+PUBLIC_QUEUE_CACHE_TTL_SECONDS=20
+MAX_UPLOAD_BYTES=10485760
+CORS_ORIGIN=http://localhost:3000

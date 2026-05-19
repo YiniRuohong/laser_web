@@ -1,0 +1,80 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-laser
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm --filter web build
+      - run: pnpm --filter api build
+
+      - name: Configure SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.ORIGIN_SSH_KEY }}" > ~/.ssh/origin_key
+          chmod 600 ~/.ssh/origin_key
+          ssh-keyscan -p "${{ secrets.ORIGIN_SSH_PORT || '22' }}" "${{ secrets.ORIGIN_SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sync source and restart containers
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT="${{ secrets.ORIGIN_SSH_PORT || '22' }}"
+          HOST="${{ secrets.ORIGIN_SSH_HOST }}"
+          USER="${{ secrets.ORIGIN_SSH_USER }}"
+          TARGET="/opt/neuq-ani/laser_webpanel"
+
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/origin_key -p $PORT" \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude 'node_modules/' \
+            --exclude '.next/' \
+            --exclude 'dist/' \
+            --exclude 'coverage/' \
+            --exclude 'deploy/.env' \
+            --exclude 'deploy/sites/' \
+            --exclude 'sync-agent/downloads/' \
+            ./ "$USER@$HOST:$TARGET/"
+
+          ssh -i ~/.ssh/origin_key -p "$PORT" "$USER@$HOST" "
+            set -euo pipefail
+            cd '$TARGET/deploy'
+            docker compose --env-file .env build laser-api laser-web
+            docker compose --env-file .env run --rm laser-api pnpm migrate
+            docker compose --env-file .env up -d
+          "
+
+      - name: Verify production
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS https://api.neuq-ani.me/health
+          curl -fsSI https://laser.neuq-ani.me/ | tee /tmp/headers.txt
+          ! grep -i 'x-vercel' /tmp/headers.txt
+
