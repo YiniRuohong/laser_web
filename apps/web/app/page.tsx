@@ -99,6 +99,9 @@ export default async function HomePage() {
           </div>
         </section>
       </section>
+      <footer className="site-footer">
+        <span>网络加速由 旖旎若鸿 提供</span>
+      </footer>
     </main>
   );
 }

@@ -559,6 +559,13 @@ input[type="file"] {
   line-height: 1.65;
 }
 
+.site-footer {
+  padding: 4px 2px calc(8px + env(safe-area-inset-bottom));
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
