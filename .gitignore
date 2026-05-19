@@ -3,10 +3,14 @@
 node_modules
 dist
 coverage
+*.tsbuildinfo
 .DS_Store
 ._*
 .env
 .env.local
 .dev.vars
 apps/worker/.wrangler
+apps/worker/.dist-worker
+apps/worker/.dist-worker-new
 sync-agent/downloads
+repo/

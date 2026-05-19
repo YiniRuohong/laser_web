@@ -1,1 +1,0 @@
-This folder contains the built output assets for the worker "laser-webpanel-api" generated at 2026-05-15T05:12:00.168Z.
